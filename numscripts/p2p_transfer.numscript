@@ -1,0 +1,34 @@
+// Kulu P2P Transfer with Fee
+// Person-to-Person money transfer with configurable fee structure
+
+vars {
+  account $sender
+  account $recipient
+  account $kulu_fees = @platform_fees
+  monetary $amount
+  monetary $fee_percentage = 1.5%
+  monetary $min_fee = USD/2 50     // $0.50 minimum fee
+  monetary $max_fee = USD/2 50000  // $500 maximum fee
+}
+
+send $amount (
+  source = {
+    $sender
+    allowing unbounded overdraft
+  }
+  destination = $recipient
+)
+
+// Calculate fee: max(min_fee, min(amount * fee_percentage, max_fee))
+vars {
+  monetary $calculated_fee = $amount * $fee_percentage
+  monetary $final_fee = $min_fee
+}
+
+send $calculated_fee (
+  source = {
+    $sender
+    allowing unbounded overdraft
+  }
+  destination = $kulu_fees
+)

@@ -1,0 +1,31 @@
+// Kulu Agent Cash-In
+// Agent deposits cash into user's wallet
+
+vars {
+  account $agent
+  account $user_wallet
+  account $cash_pool = @cash_pool
+  monetary $amount
+  monetary $agent_commission = $amount * 0.5%  // 0.5% agent commission
+}
+
+// Transfer from cash pool to user wallet
+send $amount (
+  source = $cash_pool
+  destination = $user_wallet
+)
+
+// Agent receives commission
+send $agent_commission (
+  source = $cash_pool
+  destination = $agent
+)
+
+// Agent provides cash (debit from agent float)
+send $amount (
+  source = {
+    $agent
+    allowing unbounded overdraft
+  }
+  destination = $cash_pool
+)

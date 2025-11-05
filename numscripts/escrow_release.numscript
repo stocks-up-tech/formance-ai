@@ -1,0 +1,23 @@
+// Kulu Marketplace Escrow Release
+// Release held funds to seller after delivery confirmation
+
+vars {
+  account $escrow = @escrow_account
+  account $seller
+  account $kulu_commission = @platform_commission
+  monetary $amount
+  monetary $commission = $amount * 3%  // 3% marketplace commission
+  monetary $seller_amount = $amount - $commission
+}
+
+// Release funds to seller (minus commission)
+send $seller_amount (
+  source = $escrow
+  destination = $seller
+)
+
+// Platform commission
+send $commission (
+  source = $escrow
+  destination = $kulu_commission
+)

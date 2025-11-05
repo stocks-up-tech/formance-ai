@@ -1,0 +1,28 @@
+// Kulu Merchant Payment (P2B)
+// Customer pays merchant with platform commission
+
+vars {
+  account $customer
+  account $merchant
+  account $kulu_commission = @platform_commission
+  monetary $amount
+  monetary $commission_rate = 2.5%  // 2.5% platform commission
+  monetary $commission = $amount * $commission_rate
+  monetary $merchant_amount = $amount - $commission
+}
+
+send $merchant_amount (
+  source = {
+    $customer
+    allowing unbounded overdraft
+  }
+  destination = $merchant
+)
+
+send $commission (
+  source = {
+    $customer
+    allowing unbounded overdraft
+  }
+  destination = $kulu_commission
+)

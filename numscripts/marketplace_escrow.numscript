@@ -1,0 +1,20 @@
+// Kulu Marketplace Escrow
+// Hold funds in escrow until delivery confirmation
+
+vars {
+  account $buyer
+  account $escrow = @escrow_account
+  monetary $amount
+}
+
+// Hold funds in escrow
+send $amount (
+  source = {
+    $buyer
+    allowing unbounded overdraft
+  }
+  destination = $escrow
+)
+
+// Metadata to track escrow details
+// When delivery is confirmed, a separate script will release funds to seller
